@@ -84,28 +84,29 @@ The relational schema in `db/schema.sql` follows **Third Normal Form (3NF)**:
 
 ---
 
-## 6. Team Roles & Module Ownership (5 Members)
+## 6. Team Roles & Module Ownership (4 Members)
+
+*(Note: Git/GitHub version control and branch collaboration are part of the standard development workflow followed by all 4 members.)*
 
 | Member | Role | Assigned Modules & Deliverables |
 |---|---|---|
-| **Member 1** | **DBMS & Data Architecture Lead** | ER diagram, 3NF schema, SQL views & triggers, seed dataset, analytics queries, viva SQL documentation |
-| **Member 2** | **Backend API Lead** | Flask app configuration, REST endpoints, request validation, error handling, database connection helpers |
-| **Member 3** | **GitHub & Gap Engine Lead** | GitHub public repo fetcher, language/keyword-to-skill mapper, offline fallback, gap computation integration |
-| **Member 4** | **Assessment & Roadmap Lead** | Quiz delivery & grading service, trigger integration, 6-week roadmap prioritization & status tracking |
-| **Member 5** | **Frontend UI, QA & Docs Lead** | Dashboard layout, SVG readiness gauge, quiz & profile modals, SQL Explorer UI, automated test suite, presentation |
+| **Member 1 (Isham Firoz, Roll No. 26)** | **DBMS & Data Architecture Lead** | ER diagram, 3NF schema, SQL views & triggers, seed dataset, analytics queries, viva SQL documentation |
+| **Member 2 (Mohit Kumar, Roll No. 27)** | **Backend API & Skill-Gap Engine Lead** | Flask app configuration, REST endpoints, request validation, database connection helpers, skill-gap scoring & profile evidence services |
+| **Member 3 (Shubham Kumar, Roll No. 23)** | **Frontend UI, QA & Documentation Lead** | Dashboard layout, SVG readiness gauge, quiz & profile modals, SQL Explorer UI, automated test suite, report & presentation |
+| **Member 4 (Muskan Khatoon, Roll No. 1)** | **Assessment & Roadmap Lead** | Quiz delivery & grading service, trigger verification integration, 6-week roadmap prioritization & milestone status tracking |
 
 ---
 
-## 7. 6-Week Implementation Plan
+## 7. 6-Week Implementation Plan (4-Member Schedule)
 
-| Week | Key Milestones | Deliverables |
+| Week | Focus & Member Assignments | Key Deliverables |
 |---|---|---|
-| **Week 1** | Requirement finalization, Git setup, ER modeling | Approved proposal, `docs/ER_DIAGRAM.md`, repository branching |
-| **Week 2** | Database creation, seeding, core CRUD endpoints | `db/schema.sql`, `db/seed.sql`, student & role APIs |
-| **Week 3** | SQL Views, GitHub Proof-of-Work sync, Gap Engine | `v_skill_gap_detail`, `v_student_role_readiness`, `github_analyzer.py` |
-| **Week 4** | Micro-assessments, SQL Triggers, Roadmap generator | Quiz grading, `trg_update_user_skill_on_pass`, `roadmap_service.py` |
-| **Week 5** | Full UI integration, SQL Explorer, automated testing | Complete frontend tabs, `tests/test_skillmesh.py`, bug fixes |
-| **Week 6** | Final QA, project report, PPT & live viva rehearsal | Tested demo build, user manual, final presentation |
+| **Week 1** | **Setup & Architecture:** All members configure Python, Git workflow, and local environment; Member 1 drafts ER diagram & 3NF schema; Member 2 sets up Flask app skeleton; Member 3 drafts UI wireframes; Member 4 defines quiz & roadmap rules. | Approved proposal, `docs/ER_DIAGRAM.md`, starter Flask repo |
+| **Week 2** | **Database & Core APIs:** Member 1 implements `schema.sql` and `seed.sql`; Member 2 builds student, role, and skill CRUD endpoints; Member 3 builds base dashboard layout and connects `/api/students` & `/api/roles`; Member 4 curates skill quiz bank & learning resources. | `db/schema.sql`, `db/seed.sql`, core REST APIs, base UI |
+| **Week 3** | **Skill-Gap Engine & Views:** Member 1 finalizes SQL Views (`v_skill_gap_detail`, `v_student_role_readiness`, `v_top_missing_skills`); Member 2 implements `gap_engine.py` and repository evidence sync; Member 3 builds the Skill-Gap Matrix table & SVG readiness gauge; Member 4 builds `assessment_service.py`. | Live gap analysis dashboard & quiz grading API |
+| **Week 4** | **Triggers & Adaptive Roadmap:** Member 1 & Member 4 integrate `trg_update_user_skill_on_pass` and audit triggers with quiz grading; Member 4 completes `roadmap_service.py` (`level_gap × weight`); Member 2 exposes roadmap & read-only SQL analytics endpoints; Member 3 implements Quiz modal & Roadmap tab. | Trigger-backed verification, 6-week roadmap UI |
+| **Week 5** | **SQL Explorer, Integration & Testing:** Member 1 & Member 2 finalize `analytics_queries.sql` and read-only SQL Explorer validation; Member 3 & Member 4 expand `tests/test_skillmesh.py` for edge cases, polish responsive UI, and fix integration bugs. | SQL Explorer tab, passing `unittest` suite |
+| **Week 6** | **Final QA, Documentation & Viva Prep:** Freeze features; Member 3 leads report/PPT assembly with contributions from all 4 members; Member 1 finalizes DBMS viva Q&A; all 4 members rehearse a unified live demo. | Final submission build, report, PPT & demo rehearsal |
 
 ---
 
@@ -128,7 +129,7 @@ The relational schema in `db/schema.sql` follows **Third Normal Form (3NF)**:
 |---|---|
 | GitHub API rate limit or offline classroom Wi-Fi during demo | Built-in `offline_fallback` and **Demo Sample** mode in `github_analyzer.py` ensures uninterrupted demonstrations. |
 | Destructive queries entered in the live SQL Explorer | Dedicated read-only connection (`?mode=ro` + `PRAGMA query_only = ON`) plus strict `SELECT`/`WITH` validation in `api.py`. |
-| Tight 6-week schedule across 5 members | Modular file separation (DB, routes, services, UI, tests) allows parallel development with minimal merge conflicts. |
+| Tight 6-week schedule across 4 members | Modular file separation (DB, routes/services, assessments/roadmap, UI/tests) allows parallel development with minimal merge conflicts. |
 
 ---
 
