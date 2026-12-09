@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkillMesh — Proof-of-Work Career & Skill-Gap Navigator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">SM</div>
+            <div>
+                <h1>SkillMesh</h1>
+                <p class="subtitle">Proof-of-Work Career &amp; Skill-Gap Navigator</p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <label class="control-group">
+                <span>Student</span>
+                <select id="studentSelect"></select>
+            </label>
+            <label class="control-group">
+                <span>Target Role</span>
+                <select id="roleSelect"></select>
+            </label>
+            <button id="openNewStudentBtn" class="btn btn-secondary">+ New Student</button>
+        </div>
+    </header>
+
+    <nav class="tabs" aria-label="Primary sections">
+        <button class="tab-btn active" data-tab="dashboardTab">Skill-Gap Dashboard</button>
+        <button class="tab-btn" data-tab="roadmapTab">6-Week Roadmap</button>
+        <button class="tab-btn" data-tab="analyticsTab">DBMS &amp; SQL Explorer</button>
+    </nav>
+
+    <main class="container">
+        <div id="toast" class="toast hidden" role="status"></div>
+
+        <!-- TAB 1: SKILL-GAP DASHBOARD -->
+        <section id="dashboardTab" class="tab-panel active">
+            <div class="kpi-grid">
+                <div class="card readiness-card">
+                    <div class="gauge-wrap">
+                        <svg viewBox="0 0 120 120" class="gauge-svg">
+                            <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+                            <circle id="gaugeFill" class="gauge-fill" cx="60" cy="60" r="50"
+                                stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                        </svg>
+                        <div class="gauge-text">
+                            <span id="readinessPercent">0%</span>
+                            <small>Readiness</small>
+                        </div>
+                    </div>
+                    <div class="readiness-meta">
+                        <h2 id="studentNameHeading">Loading...</h2>
+                        <p id="roleDescriptionText" class="muted"></p>
+                    </div>
+                </div>
+
+                <div class="card stat-card">
+                    <span class="stat-label">Skills at Target</span>
+                    <strong id="skillsAtTarget" class="stat-value">0 / 0</strong>
+                    <small class="muted">From SQL View <code>v_student_role_readiness</code></small>
+                </div>
+
+                <div class="card stat-card">
+                    <span class="stat-label">Verified Ready</span>
+                    <strong id="verifiedCount" class="stat-value">0</strong>
+                    <small class="muted">Promoted by SQL Trigger on quiz pass</small>
+                </div>
+
+                <div class="card stat-card">
+                    <span class="stat-label">GitHub Evidence</span>
+                    <strong id="evidenceCount" class="stat-value">0 repos</strong>
+                    <small class="muted" id="githubHandleLabel">@none</small>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="card span-2">
+                    <div class="card-header">
+                        <div>
+                            <h3>Role Skill-Gap Matrix</h3>
+                            <p class="muted">Weighted requirements vs. current &amp; verified proficiency (L1–L5)</p>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Skill</th>
+                                    <th>Weight</th>
+                                    <th>Current vs Target</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gapTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="side-stack">
+                    <div class="card">
+                        <h3>GitHub Proof-of-Work Sync</h3>
+                        <p class="muted">Scans public repositories to infer practical tech skills.</p>
+                        <div class="form-row">
+                            <input id="githubUsernameInput" type="text" placeholder="GitHub username (e.g. torvalds)" />
+                        </div>
+                        <div class="btn-row">
+                            <button id="syncGithubBtn" class="btn btn-primary">Sync Live GitHub</button>
+                            <button id="simulateGithubBtn" class="btn btn-secondary">Demo Sample</button>
+                        </div>
+                        <ul id="githubEvidenceList" class="evidence-list"></ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>Log / Update a Skill</h3>
+                        <p class="muted">Add self-assessed proficiency (L1 Beginner → L5 Expert).</p>
+                        <div class="form-row">
+                            <select id="manualSkillSelect"></select>
+                        </div>
+                        <div class="form-row inline">
+                            <select id="manualLevelSelect">
+                                <option value="1">Level 1 — Beginner</option>
+                                <option value="2">Level 2 — Basic</option>
+                                <option value="3" selected>Level 3 — Intermediate</option>
+                                <option value="4">Level 4 — Strong</option>
+                                <option value="5">Level 5 — Expert</option>
+                            </select>
+                            <button id="saveSkillBtn" class="btn btn-primary">Save Skill</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Recent Quiz Attempts</h3>
+                        <ul id="attemptsList" class="attempts-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: 6-WEEK ROADMAP -->
+        <section id="roadmapTab" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3>Adaptive 6-Week Learning Roadmap</h3>
+                        <p class="muted">Prioritized automatically by <code>level_gap × role_weight</code>.</p>
+                    </div>
+                    <button id="generateRoadmapBtn" class="btn btn-primary">Generate / Refresh Roadmap</button>
+                </div>
+                <div id="roadmapGrid" class="roadmap-grid"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DBMS & SQL VIVA EXPLORER -->
+        <section id="analyticsTab" class="tab-panel">
+            <div class="analytics-grid">
+                <div class="card">
+                    <h3>Cohort Readiness Leaderboard</h3>
+                    <p class="muted">Powered by <code>v_student_role_readiness</code></p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Target Role</th>
+                                    <th>Covered</th>
+                                    <th>Verified</th>
+                                    <th>Readiness</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>SQL Trigger Audit Trail</h3>
+                    <p class="muted">Auto-recorded by <code>trg_audit_*</code> triggers</p>
+                    <ul id="auditLogList" class="audit-list"></ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3>Interactive Read-Only SQL Explorer</h3>
+                        <p class="muted">Run preset or custom <code>SELECT</code> / <code>WITH</code> queries in safe read-only mode.</p>
+                    </div>
+                    <div id="presetButtons" class="btn-row"></div>
+                </div>
+                <textarea id="sqlInput" rows="4" spellcheck="false"></textarea>
+                <div class="btn-row">
+                    <button id="runSqlBtn" class="btn btn-primary">Run SQL Query</button>
+                </div>
+                <div id="sqlError" class="sql-error hidden"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="sqlResultHead"></thead>
+                        <tbody id="sqlResultBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quizModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h3 id="quizTitle">Skill Verification Quiz</h3>
+                    <p id="quizSubtitle" class="muted"></p>
+                </div>
+                <button id="closeQuizBtn" class="icon-btn" aria-label="Close">&times;</button>
+            </div>
+            <div id="quizBody" class="modal-body"></div>
+            <div id="quizFooter" class="modal-footer">
+                <button id="submitQuizBtn" class="btn btn-primary">Submit &amp; Verify Skill</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW STUDENT MODAL -->
+    <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card small">
+            <div class="modal-header">
+                <h3>Create Student Profile</h3>
+                <button id="closeStudentModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+            </div>
+            <form id="newStudentForm" class="modal-body">
+                <label class="field">
+                    <span>Full Name</span>
+                    <input id="newStudentName" type="text" required placeholder="e.g. Isham Kumar" />
+                </label>
+                <label class="field">
+                    <span>College Email</span>
+                    <input id="newStudentEmail" type="email" required placeholder="e.g. isham@college.edu" />
+                </label>
+                <label class="field">
+                    <span>GitHub Username (optional)</span>
+                    <input id="newStudentGithub" type="text" placeholder="e.g. octocat" />
+                </label>
+                <label class="field">
+                    <span>Target Role</span>
+                    <select id="newStudentRole" required></select>
+                </label>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Create Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
